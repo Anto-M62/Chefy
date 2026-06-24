@@ -1,0 +1,1069 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Chefy – Dein Küchen-Assistent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #eef4ee;
+  --ink: #0e1a0e;
+  --ink2: #3a4f38;
+  --ink3: #7a9478;
+  --accent: #2d9e5f;
+  --accent-h: #38c072;
+  --citrus: #e8a020;
+  --green: #34c759;
+  --danger: #ff453a;
+  --g-bg: rgba(255,255,255,0.45);
+  --g-border: rgba(255,255,255,0.78);
+  --g-shadow: 0 2px 1px rgba(255,255,255,0.55) inset, 0 -1px 1px rgba(0,80,30,0.06) inset, 0 8px 32px rgba(20,80,30,0.09), 0 2px 6px rgba(20,80,30,0.05);
+  --g-blur: blur(32px) saturate(200%) brightness(1.04);
+  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 32px;
+  --font: 'Inter', -apple-system, sans-serif;
+  --ease: cubic-bezier(.4,0,.2,1);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font); font-size: 16px; color: var(--ink);
+  background: var(--bg); min-height: 100dvh; -webkit-font-smoothing: antialiased;
+  background-image:
+    radial-gradient(ellipse 90% 65% at 8% 0%, rgba(60,180,100,0.24) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 55% at 92% 8%, rgba(200,235,160,0.28) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 60% at 55% 100%, rgba(120,200,140,0.20) 0%, transparent 58%),
+    linear-gradient(165deg, #e8f4e8 0%, #ddeedd 100%);
+  background-attachment: fixed;
+}
+.glass {
+  background: var(--g-bg); border: 1px solid var(--g-border);
+  box-shadow: var(--g-shadow); backdrop-filter: var(--g-blur);
+  -webkit-backdrop-filter: var(--g-blur); position: relative;
+}
+.glass::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(170deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.0) 55%);
+  pointer-events: none; z-index: 0;
+}
+.glass > * { position: relative; z-index: 1; }
+.app-shell { max-width: 680px; margin: 0 auto; padding: 0 16px 120px; }
+
+/* TOPBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 100; padding: 14px 16px 10px; margin: 0 -16px;
+  background: rgba(220,240,222,0.72); backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-bottom: 1px solid rgba(255,255,255,0.62);
+  box-shadow: 0 1px 0 rgba(180,220,185,0.35), 0 4px 16px rgba(20,80,30,0.06);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo-wrap {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: linear-gradient(145deg, var(--accent), #52d68a);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 14px rgba(45,158,95,0.42), inset 0 1px 0 rgba(255,255,255,0.35); flex-shrink: 0;
+}
+.brand-name { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+.brand-tagline { font-size: 0.72rem; color: var(--ink3); font-weight: 400; margin-top: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.lib-badge {
+  background: var(--accent); color: #fff; font-size: 0.68rem; font-weight: 700;
+  border-radius: 999px; padding: 2px 7px; display: none; box-shadow: 0 2px 8px rgba(45,158,95,0.4);
+}
+.lib-badge.visible { display: inline-block; }
+.profile-avatar-btn {
+  position: relative; width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid rgba(45,158,95,0.35); background: linear-gradient(135deg, var(--accent), #52d68a);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-family: var(--font); font-size: 0.85rem; font-weight: 700; color: #fff;
+  box-shadow: 0 2px 10px rgba(45,158,95,0.3); transition: transform .15s; flex-shrink: 0; overflow: hidden;
+}
+.profile-avatar-btn:active { transform: scale(0.93); }
+.profile-avatar-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.level-ring { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--citrus); pointer-events: none; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+  padding: 10px 24px max(16px, env(safe-area-inset-bottom));
+  display: flex; gap: 6px; background: rgba(215,238,218,0.80);
+  backdrop-filter: blur(32px) saturate(200%); -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border-top: 1px solid rgba(255,255,255,0.70);
+  box-shadow: 0 -1px 0 rgba(160,210,170,0.4), 0 -4px 20px rgba(20,80,30,0.07);
+}
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 4px; border: none; background: transparent; border-radius: var(--r-md);
+  cursor: pointer; font-family: var(--font); font-size: 0.68rem; font-weight: 500;
+  color: var(--ink3); transition: all .2s var(--ease);
+}
+.nav-btn svg { opacity: 0.5; transition: opacity .2s; }
+.nav-btn.active { background: rgba(45,158,95,0.12); color: var(--accent); }
+.nav-btn.active svg { opacity: 1; }
+
+/* VIEWS */
+.view { display: none; padding-top: 20px; }
+.view.visible { display: block; }
+
+/* SECTION LABELS */
+.section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink3); margin-bottom: 10px; }
+.section-gap { margin-bottom: 16px; }
+.hint { font-size: 0.8rem; color: var(--ink3); margin-bottom: 12px; margin-top: -2px; }
+
+/* CARD */
+.card { border-radius: var(--r-lg); padding: 20px; margin-bottom: 14px; }
+
+/* INGREDIENT GRID */
+.ingredient-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+@media (min-width: 480px) { .ingredient-grid { grid-template-columns: repeat(3, 1fr); } }
+.ingredient-wrap { position: relative; display: flex; align-items: center; }
+.ingredient-num { position: absolute; left: 11px; font-size: 0.72rem; font-weight: 600; color: var(--ink3); pointer-events: none; z-index: 1; }
+.ingredient-input {
+  width: 100%; padding: 10px 10px 10px 26px; border: 1.5px solid rgba(45,158,95,0.15);
+  border-radius: var(--r-sm); font-family: var(--font); font-size: 0.9rem;
+  background: rgba(245,255,247,0.65); color: var(--ink); transition: border-color .15s, box-shadow .15s; -webkit-appearance: none;
+}
+.ingredient-input::placeholder { color: var(--ink3); }
+.ingredient-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,158,95,0.15); background: rgba(240,255,243,0.9); }
+.ingredient-input.filled { border-color: rgba(45,158,95,0.35); background: rgba(240,255,243,0.9); }
+
+/* SELECT + FIELD */
+.select-wrap { position: relative; }
+.select-wrap::after { content: ''; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid var(--ink3); pointer-events: none; }
+.field-select {
+  width: 100%; padding: 12px 36px 12px 14px; border: 1.5px solid rgba(45,158,95,0.15);
+  border-radius: var(--r-sm); font-family: var(--font); font-size: 0.9rem;
+  background: rgba(245,255,247,0.65); color: var(--ink); appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+.field-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,158,95,0.15); }
+.field-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--ink2); margin-bottom: 8px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+@media (max-width: 420px) { .field-row { grid-template-columns: 1fr; } }
+.field-input {
+  width: 100%; padding: 12px 14px; border: 1.5px solid rgba(45,158,95,0.15);
+  border-radius: var(--r-sm); font-family: var(--font); font-size: 0.9rem;
+  background: rgba(245,255,247,0.65); color: var(--ink); transition: border-color .15s, box-shadow .15s; -webkit-appearance: none;
+}
+.field-input::placeholder { color: var(--ink3); }
+.field-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,158,95,0.15); }
+
+/* CHIPS */
+.chip-scroll { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 4px; }
+.chip { padding: 6px 14px; border-radius: 999px; border: 1.5px solid rgba(45,158,95,0.18); background: rgba(245,255,247,0.58); font-family: var(--font); font-size: 0.8rem; font-weight: 500; color: var(--ink2); cursor: pointer; user-select: none; transition: all .15s var(--ease); }
+.chip.on { background: linear-gradient(135deg, var(--accent), var(--accent-h)); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(45,158,95,0.30); }
+
+/* CTA BUTTONS */
+.cta-wrap { padding: 6px 0 4px; }
+.cta-btn {
+  width: 100%; padding: 16px; border: none; border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--accent) 0%, #38c072 100%); color: #fff;
+  font-family: var(--font); font-size: 1rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 8px 22px rgba(45,158,95,0.36); transition: transform .15s, box-shadow .15s, opacity .15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.cta-btn:active { transform: scale(0.97); }
+.cta-btn:disabled { opacity: 0.55; box-shadow: none; cursor: not-allowed; transform: none; }
+.cta-btn.secondary-cta {
+  background: transparent; border: 1.5px solid rgba(45,158,95,0.3); color: var(--accent);
+  box-shadow: none; margin-top: 10px;
+}
+.cta-btn.secondary-cta:hover { background: rgba(45,158,95,0.07); }
+
+/* LOADING */
+.loading-state { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 60px 24px; color: var(--ink3); text-align: center; }
+.spinner { width: 44px; height: 44px; border: 3px solid rgba(45,158,95,0.15); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-state p { font-size: 0.9rem; font-weight: 500; color: var(--ink3); }
+
+/* ERROR */
+.err-box { background: rgba(255,69,58,0.08); border: 1px solid rgba(255,69,58,0.22); border-radius: var(--r-md); padding: 14px 16px; font-size: 0.88rem; color: #c0392b; margin-bottom: 14px; }
+
+/* RECIPE CARD */
+.recipe-card { border-radius: var(--r-xl); overflow: hidden; margin-bottom: 20px; }
+.recipe-hero { position: relative; height: 220px; background: #c8e8cc center/cover no-repeat; overflow: hidden; }
+.recipe-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,40,15,0.72) 0%, rgba(10,40,15,0.15) 60%, transparent 100%); }
+.recipe-hero-content { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; padding: 18px 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.recipe-name { font-size: 1.2rem; font-weight: 700; color: #fff; line-height: 1.25; letter-spacing: -0.02em; flex: 1; text-shadow: 0 1px 4px rgba(0,0,0,0.4); }
+.hero-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.save-pill { flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.65); background: rgba(255,255,255,0.15); backdrop-filter: blur(8px); color: #fff; border-radius: 999px; padding: 7px 14px; font-family: var(--font); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all .15s; white-space: nowrap; }
+.save-pill:hover { background: rgba(255,255,255,0.28); }
+.save-pill.saved { background: var(--green); border-color: var(--green); }
+.save-pill:disabled { opacity: 0.6; cursor: default; }
+.cooked-btn { flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.55); background: rgba(255,255,255,0.12); backdrop-filter: blur(8px); color: #fff; border-radius: 999px; padding: 7px 14px; font-family: var(--font); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all .15s; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+.cooked-btn:hover { background: rgba(255,255,255,0.25); }
+.cooked-btn.cooked { background: rgba(52,199,89,0.85); border-color: transparent; }
+.remove-pill { border: 1.5px solid rgba(255,69,58,0.22); background: rgba(255,69,58,0.06); color: var(--danger); border-radius: 999px; padding: 7px 14px; font-family: var(--font); font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: all .15s; }
+.remove-pill:hover { background: rgba(255,69,58,0.10); }
+.recipe-meta-bar { display: flex; gap: 0; border-bottom: 1px solid rgba(45,158,95,0.10); overflow-x: auto; scrollbar-width: none; }
+.recipe-meta-bar::-webkit-scrollbar { display: none; }
+.meta-cell { flex: 1; min-width: 80px; padding: 14px 12px; text-align: center; border-right: 1px solid rgba(45,158,95,0.08); }
+.meta-cell:last-child { border-right: none; }
+.meta-lbl { font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink3); margin-bottom: 4px; }
+.meta-val { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+.stars { color: var(--citrus); letter-spacing: 1px; font-size: 0.82rem; }
+.recipe-body { padding: 20px; }
+.recipe-section { border-top: 1px solid rgba(45,158,95,0.09); padding-top: 16px; margin-top: 16px; }
+.recipe-section:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+.recipe-section-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; padding: 2px 0; }
+.recipe-section-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink3); }
+.chevron { transition: transform .2s var(--ease); opacity: 0.45; flex-shrink: 0; }
+.chevron.open { transform: rotate(180deg); }
+.recipe-section-body { margin-top: 12px; }
+.recipe-section-body.collapsed { display: none; }
+.ing-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.ing-list li { display: flex; align-items: center; gap: 9px; font-size: 0.9rem; color: var(--ink2); }
+.ing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.step-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.step-item { display: flex; gap: 12px; align-items: flex-start; }
+.step-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: rgba(45,158,95,0.1); color: var(--accent); font-size: 0.72rem; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.step-text { font-size: 0.88rem; color: var(--ink2); line-height: 1.55; }
+.nutri-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.nutri-item { background: rgba(45,158,95,0.05); border-radius: var(--r-sm); padding: 10px 12px; }
+.nutri-name { font-size: 0.7rem; color: var(--ink3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.nutri-val { font-size: 0.95rem; font-weight: 700; color: var(--ink); margin-top: 2px; }
+.hint-box { background: rgba(232,160,32,0.10); border: 1px solid rgba(232,160,32,0.28); border-radius: var(--r-sm); padding: 12px 14px; font-size: 0.85rem; color: #6b4d10; line-height: 1.5; }
+.img-skeleton { position: absolute; inset: 0; background: linear-gradient(110deg, #d4e8d6 25%, #e8f4ea 50%, #d4e8d6 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.recipe-footer { padding: 0 20px 18px; display: flex; justify-content: flex-end; }
+
+/* RESULTS VIEW */
+.results-back-btn {
+  display: flex; align-items: center; gap: 8px; background: none; border: none;
+  font-family: var(--font); font-size: 0.9rem; font-weight: 600; color: var(--accent);
+  cursor: pointer; padding: 4px 0; margin-bottom: 16px;
+}
+.results-back-btn svg { flex-shrink: 0; }
+.results-header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.results-header h2 { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.results-header .pill { background: rgba(45,158,95,0.12); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: 0.75rem; font-weight: 700; }
+
+/* LIBRARY */
+.lib-empty { text-align: center; padding: 70px 24px; color: var(--ink3); font-size: 0.9rem; line-height: 1.6; border-radius: var(--r-xl); }
+.lib-empty-icon { display: block; margin: 0 auto 16px; opacity: 0.35; }
+
+/* PROFILE DROPDOWN */
+.profile-dropdown {
+  position: fixed; z-index: 500; min-width: 230px;
+  border-radius: var(--r-lg); padding: 8px; display: none;
+  flex-direction: column; gap: 2px; animation: dropIn .18s var(--ease);
+}
+.profile-dropdown.open { display: flex; }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.profile-dropdown-header { padding: 10px 12px 8px; border-bottom: 1px solid rgba(45,158,95,0.1); margin-bottom: 4px; }
+.profile-dropdown-name { font-size: 0.95rem; font-weight: 700; color: var(--ink); }
+.profile-dropdown-level { font-size: 0.75rem; color: var(--ink3); margin-top: 2px; }
+.dropdown-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-sm); font-family: var(--font); font-size: 0.88rem; font-weight: 500; color: var(--ink2); cursor: pointer; border: none; background: transparent; width: 100%; text-align: left; transition: background .12s; }
+.dropdown-item:hover { background: rgba(45,158,95,0.08); }
+.dropdown-item.danger { color: var(--danger); }
+.dropdown-item.danger:hover { background: rgba(255,69,58,0.07); }
+.dropdown-item svg { opacity: 0.65; flex-shrink: 0; }
+.dropdown-backdrop { position: fixed; inset: 0; z-index: 499; display: none; }
+.dropdown-backdrop.open { display: block; }
+.level-progress-wrap { padding: 6px 12px 12px; }
+.level-progress-label { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--ink3); margin-bottom: 5px; }
+.level-progress-bar { height: 4px; border-radius: 999px; background: rgba(45,158,95,0.15); overflow: hidden; }
+.level-progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), #52d68a); transition: width .4s var(--ease); }
+
+/* LANGUAGE PICKER in dropdown */
+.lang-picker { display: flex; align-items: center; gap: 8px; padding: 8px 12px 10px; border-top: 1px solid rgba(45,158,95,0.1); margin-top: 4px; }
+.lang-picker span { font-size: 0.72rem; color: var(--ink3); font-weight: 500; margin-right: 4px; }
+.lang-flag { font-size: 1.35rem; cursor: pointer; border-radius: 6px; padding: 3px 5px; border: 2px solid transparent; transition: border-color .15s, background .15s; line-height: 1; }
+.lang-flag.active { border-color: var(--accent); background: rgba(45,158,95,0.1); }
+.lang-flag:hover:not(.active) { background: rgba(45,158,95,0.06); }
+
+/* MODALS */
+.modal-overlay { position: fixed; inset: 0; z-index: 600; background: rgba(10,30,10,0.35); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .25s var(--ease); }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet { width: 100%; max-width: 560px; border-radius: var(--r-xl) var(--r-xl) 0 0; padding: 12px 24px max(32px, env(safe-area-inset-bottom)); transform: translateY(40px); transition: transform .28s var(--ease); }
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle { width: 36px; height: 4px; border-radius: 999px; background: rgba(45,158,95,0.25); margin: 0 auto 20px; }
+.modal-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); margin-bottom: 6px; text-align: center; }
+.modal-sub { font-size: 0.85rem; color: var(--ink3); text-align: center; margin-bottom: 24px; }
+.modal-logo { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(145deg, var(--accent), #52d68a); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 8px 24px rgba(45,158,95,0.35); }
+.modal-field { margin-bottom: 14px; }
+.modal-field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--ink2); margin-bottom: 6px; }
+.modal-input { width: 100%; padding: 13px 16px; border: 1.5px solid rgba(45,158,95,0.2); border-radius: var(--r-md); font-family: var(--font); font-size: 1rem; background: rgba(245,255,247,0.7); color: var(--ink); transition: border-color .15s, box-shadow .15s; -webkit-appearance: none; }
+.modal-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,158,95,0.15); }
+.modal-err { background: rgba(255,69,58,0.09); border: 1px solid rgba(255,69,58,0.25); border-radius: var(--r-sm); padding: 10px 14px; font-size: 0.85rem; color: #c0392b; margin-bottom: 14px; display: none; }
+.modal-btn { width: 100%; padding: 15px; border: none; border-radius: var(--r-md); background: linear-gradient(135deg, var(--accent) 0%, #38c072 100%); color: #fff; font-family: var(--font); font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(45,158,95,0.35); transition: transform .15s, box-shadow .15s; margin-top: 6px; }
+.modal-btn:active { transform: scale(0.97); }
+.modal-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.modal-btn.secondary { background: rgba(45,158,95,0.08); color: var(--accent); box-shadow: none; border: 1.5px solid rgba(45,158,95,0.2); margin-top: 8px; }
+.avatar-upload-circle { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #52d68a); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; cursor: pointer; position: relative; box-shadow: 0 6px 18px rgba(45,158,95,0.3); overflow: hidden; border: 2px solid rgba(255,255,255,0.5); }
+.avatar-upload-circle img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-upload-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; border-radius: 50%; opacity: 0; transition: opacity .15s; }
+.avatar-upload-circle:hover .avatar-upload-overlay { opacity: 1; }
+.avatar-upload-hint { font-size: 0.72rem; color: var(--ink3); text-align: center; margin-bottom: 18px; }
+
+/* TOASTS */
+.level-toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px); z-index: 700; background: linear-gradient(135deg, var(--citrus), #f0c040); color: #3a2800; font-family: var(--font); font-size: 0.9rem; font-weight: 700; padding: 12px 22px; border-radius: 999px; box-shadow: 0 8px 24px rgba(232,160,32,0.45); opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; white-space: nowrap; }
+.level-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.guest-nudge { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); z-index: 700; background: rgba(14,26,14,0.9); backdrop-filter: blur(16px); color: #fff; font-family: var(--font); font-size: 0.88rem; font-weight: 500; padding: 12px 20px; border-radius: var(--r-md); box-shadow: 0 8px 24px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; white-space: nowrap; display: flex; align-items: center; gap: 10px; }
+.guest-nudge.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: all; }
+.guest-nudge-cta { border: none; background: var(--accent); color: #fff; font-family: var(--font); font-size: 0.82rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+
+/* LANDING */
+#view-landing { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 28px max(48px, env(safe-area-inset-bottom)); text-align: center; background-image: radial-gradient(ellipse 90% 60% at 15% 10%, rgba(60,185,100,0.28) 0%, transparent 55%), radial-gradient(ellipse 80% 70% at 88% 12%, rgba(180,230,150,0.25) 0%, transparent 55%), radial-gradient(ellipse 100% 80% at 50% 105%, rgba(80,190,130,0.22) 0%, transparent 60%), linear-gradient(165deg, #e4f2e5 0%, #d8eeda 100%); overflow: hidden; }
+#view-landing::before { content: ''; position: absolute; width: 340px; height: 340px; border-radius: 50%; filter: blur(60px); background: rgba(45,158,95,0.18); top: -80px; left: -80px; animation: blobA 8s ease-in-out infinite alternate; pointer-events: none; }
+#view-landing::after { content: ''; position: absolute; width: 280px; height: 280px; border-radius: 50%; filter: blur(60px); background: rgba(130,210,160,0.18); bottom: -60px; right: -60px; animation: blobB 10s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes blobA { to { transform: translate(40px, 40px) scale(1.1); } }
+@keyframes blobB { to { transform: translate(-30px, -30px) scale(1.08); } }
+.landing-logo-wrap { width: 96px; height: 96px; border-radius: 28px; background: linear-gradient(145deg, var(--accent), #52d68a); display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 50px rgba(45,158,95,0.38), 0 4px 12px rgba(45,158,95,0.22), inset 0 1px 0 rgba(255,255,255,0.35); margin-bottom: 32px; position: relative; z-index: 1; animation: logoFloat 4s ease-in-out infinite; }
+@keyframes logoFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.landing-name { font-size: clamp(3rem, 14vw, 4.5rem); font-weight: 800; letter-spacing: -0.04em; color: var(--ink); line-height: 1; margin-bottom: 18px; position: relative; z-index: 1; }
+.landing-name span { background: linear-gradient(135deg, var(--accent), #78d68a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.landing-slogan { font-size: clamp(1rem, 4vw, 1.2rem); font-weight: 400; color: var(--ink2); line-height: 1.55; max-width: 320px; margin: 0 auto 48px; position: relative; z-index: 1; }
+.landing-slogan strong { color: var(--ink); font-weight: 600; }
+.landing-cta { width: 100%; max-width: 320px; padding: 18px 28px; border: none; border-radius: 20px; background: linear-gradient(135deg, var(--accent) 0%, #38c072 100%); color: #fff; font-family: var(--font); font-size: 1.05rem; font-weight: 700; cursor: pointer; box-shadow: 0 12px 30px rgba(45,158,95,0.42), 0 3px 8px rgba(45,158,95,0.22), inset 0 1px 0 rgba(255,255,255,0.22); transition: transform .18s var(--ease), box-shadow .18s var(--ease); position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.landing-cta:active { transform: scale(0.96); box-shadow: 0 6px 16px rgba(45,158,95,0.30); }
+.landing-features { display: flex; gap: 20px; margin-top: 36px; position: relative; z-index: 1; flex-wrap: wrap; justify-content: center; }
+.landing-feat { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 500; color: var(--ink3); }
+.landing-feat-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0.6; }
+.landing-auth-hint { margin-top: 18px; font-size: 0.8rem; color: var(--ink3); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; position: relative; z-index: 1; }
+</style>
+</head>
+<body>
+
+<!-- LANDING PAGE -->
+<div id="view-landing">
+  <div class="landing-logo-wrap">
+    <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+      <ellipse cx="24" cy="38" rx="15" ry="4" fill="#fff" opacity="0.3"/>
+      <path d="M14 22C14 14 18 9 24 9C26.5 9 28.7 10 30.3 11.7C31.3 9.6 33.6 8 36.3 8C40 8 43 11 43 14.8C43 17 41.9 19 40.2 20.2C41.9 21.3 43 23.2 43 25.4C43 28.6 40.6 31.2 37.4 31.7L37.4 34C37.4 35.1 36.5 36 35.4 36H12.6C11.5 36 10.6 35.1 10.6 34V27.4C10.6 24.3 12 21.7 14 19.9Z" fill="#fff"/>
+      <rect x="10" y="36" width="26" height="5" rx="2.5" fill="#fff"/>
+      <circle cx="20" cy="22" r="2.5" fill="#2d9e5f"/>
+      <circle cx="27" cy="20" r="2.5" fill="#2d9e5f"/>
+      <circle cx="24" cy="27" r="2.5" fill="#2d9e5f"/>
+    </svg>
+  </div>
+  <h1 class="landing-name">Che<span>fy</span></h1>
+  <p class="landing-slogan">Kein Plan, was kochen? <strong>Chefy verwandelt deine Zutaten in 5 Rezeptideen</strong> – in Sekunden.</p>
+  <button class="landing-cta" onclick="enterAppWithAuth()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    <span data-i18n="landing_cta">Jetzt loslegen</span>
+  </button>
+  <div class="landing-features">
+    <div class="landing-feat"><span class="landing-feat-dot"></span><span data-i18n="feat1">Nur deine Zutaten</span></div>
+    <div class="landing-feat"><span class="landing-feat-dot"></span><span data-i18n="feat2">Nährwerte & Aufwand</span></div>
+    <div class="landing-feat"><span class="landing-feat-dot"></span><span data-i18n="feat3">Rezept-Bibliothek</span></div>
+  </div>
+  <p class="landing-auth-hint" onclick="enterAsGuest()" data-i18n="guest_hint">Ohne Profil fortfahren</p>
+</div>
+
+<div class="app-shell" id="app-shell" style="display:none;">
+
+  <!-- TOPBAR -->
+  <header class="topbar" id="topbar" style="display:none;">
+    <div class="brand">
+      <div class="logo-wrap">
+        <svg width="22" height="22" viewBox="0 0 48 48" fill="none">
+          <ellipse cx="24" cy="38" rx="15" ry="4" fill="#fff" opacity="0.3"/>
+          <path d="M14 22C14 14 18 9 24 9C26.5 9 28.7 10 30.3 11.7C31.3 9.6 33.6 8 36.3 8C40 8 43 11 43 14.8C43 17 41.9 19 40.2 20.2C41.9 21.3 43 23.2 43 25.4C43 28.6 40.6 31.2 37.4 31.7L37.4 34C37.4 35.1 36.5 36 35.4 36H12.6C11.5 36 10.6 35.1 10.6 34V27.4C10.6 24.3 12 21.7 14 19.9Z" fill="#fff"/>
+          <rect x="10" y="36" width="26" height="5" rx="2.5" fill="#fff"/>
+          <circle cx="20" cy="22" r="2.5" fill="#2d9e5f"/>
+          <circle cx="27" cy="20" r="2.5" fill="#2d9e5f"/>
+          <circle cx="24" cy="27" r="2.5" fill="#2d9e5f"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Chefy</div>
+        <div class="brand-tagline" data-i18n="tagline">Dein Küchen-Assistent</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="lib-badge" id="lib-badge">0</span>
+      <button class="profile-avatar-btn" id="profile-avatar-btn" onclick="toggleProfileDropdown()" title="Profil">
+        <span id="avatar-initials" style="display:flex;align-items:center;justify-content:center;">
+          <svg id="guest-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+          <span id="avatar-text" style="display:none;"></span>
+        </span>
+        <img id="avatar-img" src="" style="display:none;position:absolute;inset:0;border-radius:50%;width:100%;height:100%;object-fit:cover;">
+        <div class="level-ring" id="level-ring" style="display:none;"></div>
+      </button>
+    </div>
+  </header>
+
+  <!-- FINDER VIEW -->
+  <main class="view visible" id="view-finder">
+    <div class="card glass section-gap">
+      <p class="section-label" data-i18n="ingredients_label">Deine Zutaten</p>
+      <p class="hint" data-i18n="ingredients_hint">Fülle so viele Felder aus, wie du möchtest – mindestens eine Zutat reicht.</p>
+      <div class="ingredient-grid" id="ingredient-grid"></div>
+    </div>
+    <div class="card glass section-gap">
+      <p class="section-label" data-i18n="prefs_label">Ernährung & Verträglichkeit</p>
+      <div class="field-row">
+        <div>
+          <label class="field-label" data-i18n="diet_label">Ernährungsform</label>
+          <div class="select-wrap">
+            <select class="field-select" id="diet-select">
+              <option data-i18n="diet_none">Keine Einschränkung</option>
+              <option data-i18n="diet_veg">Vegetarisch</option>
+              <option data-i18n="diet_vegan">Vegan</option>
+              <option data-i18n="diet_pesc">Pescetarisch</option>
+              <option data-i18n="diet_lc">Low-Carb</option>
+              <option data-i18n="diet_keto">Keto</option>
+              <option data-i18n="diet_paleo">Paleo</option>
+              <option data-i18n="diet_gf">Glutenfrei</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" data-i18n="notes_label">Weitere Hinweise</label>
+          <input type="text" class="field-input" id="extra-notes" data-i18n-placeholder="notes_ph">
+        </div>
+      </div>
+      <label class="field-label" data-i18n="allergy_label">Allergien / Unverträglichkeiten</label>
+      <div class="chip-scroll" id="allergy-chips"></div>
+    </div>
+    <div id="error-box"></div>
+    <div class="cta-wrap">
+      <button class="cta-btn" id="find-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <span data-i18n="find_btn">5 Rezepte finden</span>
+      </button>
+      <button class="cta-btn secondary-cta" id="demo-btn">
+        <span data-i18n="demo_btn">Demo-Rezepte laden</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- RESULTS VIEW (new internal page) -->
+  <main class="view" id="view-results">
+    <button class="results-back-btn" onclick="switchView('finder')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 5-7 7 7 7"/></svg>
+      <span data-i18n="back_btn">Zurück</span>
+    </button>
+    <div id="results"></div>
+  </main>
+
+  <!-- LIBRARY VIEW -->
+  <main class="view" id="view-library">
+    <div id="library-content" style="padding-top:4px;"></div>
+  </main>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottom-nav" style="display:none;">
+  <button class="nav-btn active" id="nav-finder" onclick="switchView('finder')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    <span data-i18n="nav_recipes">Rezepte</span>
+  </button>
+  <button class="nav-btn" id="nav-library" onclick="switchView('library')">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <span data-i18n="nav_library">Bibliothek</span>
+  </button>
+</nav>
+
+<!-- PROFILE DROPDOWN -->
+<div class="dropdown-backdrop" id="dropdown-backdrop" onclick="closeProfileDropdown()"></div>
+<div class="profile-dropdown glass" id="profile-dropdown">
+  <div class="profile-dropdown-header">
+    <div class="profile-dropdown-name" id="dd-name">–</div>
+    <div class="profile-dropdown-level" id="dd-level">Level 1 · 0 Rezepte gekocht</div>
+  </div>
+  <div class="level-progress-wrap">
+    <div class="level-progress-label">
+      <span id="dd-progress-label">0 / 5 bis Level 2</span>
+      <span id="dd-level-badge">⭐ Lv.1</span>
+    </div>
+    <div class="level-progress-bar"><div class="level-progress-fill" id="dd-progress-fill" style="width:0%"></div></div>
+  </div>
+  <button class="dropdown-item" onclick="openEditModal('avatar')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+    <span data-i18n="dd_avatar">Profilbild ändern</span>
+  </button>
+  <button class="dropdown-item" onclick="openEditModal('name')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    <span data-i18n="dd_name">Name ändern</span>
+  </button>
+  <button class="dropdown-item danger" onclick="logoutUser()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    <span data-i18n="dd_logout">Abmelden</span>
+  </button>
+  <div class="lang-picker">
+    <span data-i18n="lang_label">Sprache:</span>
+    <span class="lang-flag active" id="flag-de" onclick="setLanguage('de')" title="Deutsch">🇩🇪</span>
+    <span class="lang-flag" id="flag-en" onclick="setLanguage('en')" title="English">🇬🇧</span>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal-sheet glass">
+    <div class="modal-handle"></div>
+    <div class="modal-logo">
+      <svg width="32" height="32" viewBox="0 0 48 48" fill="none"><ellipse cx="24" cy="38" rx="15" ry="4" fill="#fff" opacity="0.3"/><path d="M14 22C14 14 18 9 24 9C26.5 9 28.7 10 30.3 11.7C31.3 9.6 33.6 8 36.3 8C40 8 43 11 43 14.8C43 17 41.9 19 40.2 20.2C41.9 21.3 43 23.2 43 25.4C43 28.6 40.6 31.2 37.4 31.7L37.4 34C37.4 35.1 36.5 36 35.4 36H12.6C11.5 36 10.6 35.1 10.6 34V27.4C10.6 24.3 12 21.7 14 19.9Z" fill="#fff"/><rect x="10" y="36" width="26" height="5" rx="2.5" fill="#fff"/><circle cx="20" cy="22" r="2.5" fill="#2d9e5f"/><circle cx="27" cy="20" r="2.5" fill="#2d9e5f"/><circle cx="24" cy="27" r="2.5" fill="#2d9e5f"/></svg>
+    </div>
+    <div class="modal-title" data-i18n="auth_title">Willkommen bei Chefy</div>
+    <div class="modal-sub" data-i18n="auth_sub">Gib deinen Namen ein, um loszulegen.</div>
+    <div id="auth-err" class="modal-err"></div>
+    <div class="modal-field">
+      <label data-i18n="auth_name_label">Dein Name</label>
+      <input class="modal-input" id="auth-username" type="text" data-i18n-placeholder="auth_name_ph" autocomplete="username" maxlength="30">
+    </div>
+    <button class="modal-btn" onclick="submitAuth()" data-i18n="auth_btn">Los geht's</button>
+    <button class="modal-btn secondary" onclick="enterAsGuest()" data-i18n="auth_guest">Ohne Profil fortfahren</button>
+  </div>
+</div>
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal-sheet glass">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="edit-modal-title"></div>
+    <div id="edit-avatar-section">
+      <div class="avatar-upload-circle" onclick="document.getElementById('avatar-file-input').click()">
+        <img id="edit-avatar-preview" src="" style="display:none;width:100%;height:100%;object-fit:cover;">
+        <span id="edit-avatar-initials" style="font-size:1.6rem;font-weight:700;color:#fff;"></span>
+        <div class="avatar-upload-overlay">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </div>
+      </div>
+      <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" onchange="handleAvatarFile(this)">
+      <p class="avatar-upload-hint" data-i18n="avatar_hint">Tippe auf den Kreis, um ein Bild zu wählen</p>
+    </div>
+    <div id="edit-name-section" style="display:none;">
+      <div class="modal-field">
+        <label data-i18n="edit_name_label">Neuer Benutzername</label>
+        <input class="modal-input" id="edit-name-input" type="text" data-i18n-placeholder="edit_name_ph" maxlength="30">
+      </div>
+    </div>
+    <div id="edit-err" class="modal-err"></div>
+    <button class="modal-btn" onclick="saveEditProfile()" data-i18n="save_btn">Speichern</button>
+    <button class="modal-btn secondary" onclick="closeEditModal()" data-i18n="cancel_btn">Abbrechen</button>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="guest-nudge" id="guest-nudge">
+  <span id="guest-nudge-msg"></span>
+  <button class="guest-nudge-cta" onclick="openAuthFromNudge()" data-i18n="nudge_btn">Anmelden</button>
+</div>
+<div class="level-toast" id="level-toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  WINDOW.STORAGE POLYFILL (localStorage-backed)
+// ════════════════════════════════════════════════════
+(function(){
+  const NS = 'chefy_storage::';
+  function allKeys(){ const out=[]; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(NS))out.push(k.slice(NS.length));} return out; }
+  window.storage = {
+    async get(key){ const r=localStorage.getItem(NS+key); if(r===null)throw new Error('not found'); return{key,value:r,shared:false}; },
+    async set(key,value){ localStorage.setItem(NS+key,value); return{key,value,shared:false}; },
+    async delete(key){ localStorage.removeItem(NS+key); return{key,deleted:true,shared:false}; },
+    async list(prefix){ const keys=allKeys().filter(k=>!prefix||k.startsWith(prefix)); return{keys,prefix,shared:false}; }
+  };
+})();
+
+// ════════════════════════════════════════════════════
+//  I18N — Translations
+// ════════════════════════════════════════════════════
+const TRANSLATIONS = {
+  de: {
+    tagline:'Dein Küchen-Assistent', landing_cta:'Jetzt loslegen', feat1:'Nur deine Zutaten',
+    feat2:'Nährwerte & Aufwand', feat3:'Rezept-Bibliothek', guest_hint:'Ohne Profil fortfahren',
+    ingredients_label:'Deine Zutaten', ingredients_hint:'Fülle so viele Felder aus, wie du möchtest – mindestens eine Zutat reicht.',
+    prefs_label:'Ernährung & Verträglichkeit', diet_label:'Ernährungsform', diet_none:'Keine Einschränkung',
+    diet_veg:'Vegetarisch', diet_vegan:'Vegan', diet_pesc:'Pescetarisch', diet_lc:'Low-Carb',
+    diet_keto:'Keto', diet_paleo:'Paleo', diet_gf:'Glutenfrei',
+    notes_label:'Weitere Hinweise', notes_ph:'z.B. kein Koriander …',
+    allergy_label:'Allergien / Unverträglichkeiten',
+    find_btn:'5 Rezepte finden', demo_btn:'Demo-Rezepte laden', back_btn:'Zurück',
+    nav_recipes:'Rezepte', nav_library:'Bibliothek',
+    dd_avatar:'Profilbild ändern', dd_name:'Name ändern', dd_logout:'Abmelden', lang_label:'Sprache:',
+    auth_title:'Willkommen bei Chefy', auth_sub:'Gib deinen Namen ein, um loszulegen.',
+    auth_name_label:'Dein Name', auth_name_ph:'z.B. Max Mustermann …', auth_btn:"Los geht's", auth_guest:'Ohne Profil fortfahren',
+    edit_avatar_title:'Profilbild ändern', edit_name_title:'Name ändern',
+    avatar_hint:'Tippe auf den Kreis, um ein Bild zu wählen',
+    edit_name_label:'Neuer Benutzername', edit_name_ph:'Dein Name …',
+    save_btn:'Speichern', cancel_btn:'Abbrechen',
+    nudge_lib:'Die Bibliothek ist nur mit Profil verfügbar.',
+    nudge_cook:'Fortschritt tracken geht nur mit Profil.',
+    nudge_btn:'Anmelden',
+    results_title:'Rezeptvorschläge', lib_title:'Meine Bibliothek',
+    lib_empty_msg:'Noch keine Rezepte gespeichert.',
+    lib_empty_hint:'Finde Rezepte und tippe auf + Bibliothek, um sie hier abzulegen.',
+    loading_recipes:'Analysiere Zutaten und stelle Rezepte zusammen …',
+    loading_lib:'Lade Bibliothek …',
+    save_pill:'+ Bibliothek', saved_pill:'✓ Gespeichert', remove_pill:'Entfernen',
+    cooked_btn:'🍳 Gekocht?', cooked_done:'✓ Gekocht',
+    err_min_one:'Bitte gib mindestens eine Zutat ein.',
+    err_profanity:'Bitte keine unangemessenen Ausdrücke.',
+    err_ingredient:'Bitte nur Lebensmittel eingeben.',
+    err_note:'Bitte nur kochrelevante Hinweise eingeben (max. 120 Zeichen).',
+    err_username:'Name darf nur Buchstaben, Zahlen, Leerzeichen, - oder _ enthalten (2–30 Zeichen).',
+    err_name_taken:'Dieser Name ist bereits vergeben.',
+    levelup:'🎉 Level Up! Du bist jetzt Level ',
+    allergies: ['Gluten','Laktose','Nüsse','Erdnüsse','Soja','Eier','Fisch','Schalentiere','Sesam','Senf'],
+    meta_time:'Zeit', meta_effort:'Aufwand', meta_portions:'Portionen',
+    sec_ingredients:'Zutaten', sec_steps:'Zubereitung', sec_nutrition:'Nährwerte pro Portion',
+    nutri_cal:'Kalorien', nutri_prot:'Eiweiß', nutri_carb:'Kohlenhydrate', nutri_fat:'Fett',
+    level_lbl:'Level', cooked_lbl:'Rezepte gekocht', until_next:'bis Level',
+    auth_err_empty:'Bitte gib deinen Namen ein.',
+    auth_err_invalid:'Name darf nur Buchstaben, Zahlen, Leerzeichen, - oder _ enthalten (2–30 Zeichen).',
+    auth_err_profanity:'Bitte wähle einen anderen Namen.',
+    save_fail:'Speichern fehlgeschlagen. Bitte erneut versuchen.',
+    remove_fail:'Entfernen fehlgeschlagen.',
+    avatar_type_err:'Bitte nur Bilder hochladen.',
+  },
+  en: {
+    tagline:'Your Kitchen Assistant', landing_cta:'Get started', feat1:'Only your ingredients',
+    feat2:'Nutrition & effort', feat3:'Recipe library', guest_hint:'Continue without profile',
+    ingredients_label:'Your Ingredients', ingredients_hint:'Fill in as many fields as you like – one ingredient is enough.',
+    prefs_label:'Diet & Intolerances', diet_label:'Diet', diet_none:'No restriction',
+    diet_veg:'Vegetarian', diet_vegan:'Vegan', diet_pesc:'Pescatarian', diet_lc:'Low-Carb',
+    diet_keto:'Keto', diet_paleo:'Paleo', diet_gf:'Gluten-free',
+    notes_label:'Additional notes', notes_ph:'e.g. no coriander …',
+    allergy_label:'Allergies / Intolerances',
+    find_btn:'Find 5 Recipes', demo_btn:'Load demo recipes', back_btn:'Back',
+    nav_recipes:'Recipes', nav_library:'Library',
+    dd_avatar:'Change profile picture', dd_name:'Change name', dd_logout:'Sign out', lang_label:'Language:',
+    auth_title:'Welcome to Chefy', auth_sub:'Enter your name to get started.',
+    auth_name_label:'Your name', auth_name_ph:'e.g. Jane Doe …', auth_btn:'Let\'s go', auth_guest:'Continue without profile',
+    edit_avatar_title:'Change profile picture', edit_name_title:'Change name',
+    avatar_hint:'Tap the circle to choose an image',
+    edit_name_label:'New username', edit_name_ph:'Your name …',
+    save_btn:'Save', cancel_btn:'Cancel',
+    nudge_lib:'The library is only available with a profile.',
+    nudge_cook:'Tracking progress requires a profile.',
+    nudge_btn:'Sign in',
+    results_title:'Recipe suggestions', lib_title:'My Library',
+    lib_empty_msg:'No recipes saved yet.',
+    lib_empty_hint:'Find recipes and tap + Library to save them here.',
+    loading_recipes:'Analysing ingredients and composing recipes …',
+    loading_lib:'Loading library …',
+    save_pill:'+ Library', saved_pill:'✓ Saved', remove_pill:'Remove',
+    cooked_btn:'🍳 Mark cooked?', cooked_done:'✓ Cooked',
+    err_min_one:'Please enter at least one ingredient.',
+    err_profanity:'Please avoid inappropriate language.',
+    err_ingredient:'Please enter food items only.',
+    err_note:'Please enter cooking-related notes only (max 120 characters).',
+    err_username:'Name may only contain letters, numbers, spaces, - or _ (2–30 characters).',
+    err_name_taken:'This name is already taken.',
+    levelup:'🎉 Level Up! You are now Level ',
+    allergies:['Gluten','Lactose','Nuts','Peanuts','Soy','Eggs','Fish','Shellfish','Sesame','Mustard'],
+    meta_time:'Time', meta_effort:'Effort', meta_portions:'Portions',
+    sec_ingredients:'Ingredients', sec_steps:'Instructions', sec_nutrition:'Nutrition per serving',
+    nutri_cal:'Calories', nutri_prot:'Protein', nutri_carb:'Carbohydrates', nutri_fat:'Fat',
+    level_lbl:'Level', cooked_lbl:'recipes cooked', until_next:'until Level',
+    auth_err_empty:'Please enter your name.',
+    auth_err_invalid:'Name may only contain letters, numbers, spaces, - or _ (2–30 characters).',
+    auth_err_profanity:'Please choose a different name.',
+    save_fail:'Save failed. Please try again.',
+    remove_fail:'Could not remove recipe.',
+    avatar_type_err:'Please upload images only.',
+  }
+};
+
+let currentLang = localStorage.getItem('chefy_lang') || 'de';
+function t(key){ return (TRANSLATIONS[currentLang]||TRANSLATIONS.de)[key] || key; }
+
+function applyLanguage(lang){
+  currentLang = lang;
+  localStorage.setItem('chefy_lang', lang);
+  document.querySelectorAll('[data-i18n]').forEach(el => { const k=el.getAttribute('data-i18n'); if(TRANSLATIONS[lang]&&TRANSLATIONS[lang][k]) el.textContent=TRANSLATIONS[lang][k]; });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { const k=el.getAttribute('data-i18n-placeholder'); if(TRANSLATIONS[lang]&&TRANSLATIONS[lang][k]) el.placeholder=TRANSLATIONS[lang][k]; });
+  document.getElementById('flag-de').classList.toggle('active', lang==='de');
+  document.getElementById('flag-en').classList.toggle('active', lang==='en');
+  rebuildAllergyChips();
+  const dietSelect = document.getElementById('diet-select');
+  if(dietSelect){
+    const opts = dietSelect.querySelectorAll('option');
+    const dietKeys = ['diet_none','diet_veg','diet_vegan','diet_pesc','diet_lc','diet_keto','diet_paleo','diet_gf'];
+    opts.forEach((o,i)=>{ if(dietKeys[i]) o.textContent=t(dietKeys[i]); });
+  }
+  updateProfileUI();
+}
+function setLanguage(lang){ applyLanguage(lang); closeProfileDropdown(); }
+
+// ════════════════════════════════════════════════════
+//  PROFANITY GUARD
+// ════════════════════════════════════════════════════
+const BAD_WORDS = ['scheiß','scheisse','arsch','arschloch','wichser','fick','ficken','fotze','hurensohn','hure','nutte','pisser','schwanz','kacke','dreckssau','bastard','depp','idiot','vollidiot','dummkopf','blödmann','trottel','fuck','shit','asshole','bitch','cunt','dick','cock','pussy','nigger','faggot','slut','whore','motherfucker','dumbass','jackass','retard'];
+function containsProfanity(text){ if(!text)return false; const norm=text.toLowerCase().replace(/\s+/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/\$/g,'s').replace(/@/g,'a').replace(/!/g,'i'); return BAD_WORDS.some(w=>norm.includes(w)); }
+function isValidUsername(n){ return/^[a-zA-ZäöüÄÖÜß0-9 _\-]{2,30}$/.test(n.trim()); }
+function isValidIngredient(text){ if(!text)return true; if(text.length>50)return false; if(/<|>|http|www\.|\.(com|de)|script|alert|eval/.test(text.toLowerCase()))return false; return/^[a-zA-ZäöüÄÖÜß0-9 ,.\-()%]+$/.test(text.trim()); }
+function isValidNote(text){ if(!text)return true; if(text.length>120)return false; if(/<|>|http|www\.|\.(com|de)|script|alert|eval/.test(text.toLowerCase()))return false; return true; }
+
+// ════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════
+let selectedAllergies = new Set();
+let lastResults = null;
+let libraryCache = null;
+let currentUser = null;
+let editSection = 'avatar';
+let pendingAvatarDataUrl = '';
+let nudgeTimer = null;
+
+// ════════════════════════════════════════════════════
+//  MOCKUP RECIPES (embedded — no API needed for demo)
+// ════════════════════════════════════════════════════
+const MOCKUP_RECIPES = [
+  {
+    name: 'Caprese-Nudelsalat',
+    zutaten: ['200 g Nudeln (Penne oder Fusilli)','3 mittelgroße Tomaten, gewürfelt','125 g Mozzarella, in mundgerechte Stücke gezupft','2 EL Pinienkerne','3 EL Olivenöl','Salz & Pfeffer nach Geschmack'],
+    zubereitung: ['Einen großen Topf mit reichlich Wasser zum Kochen bringen. Großzügig salzen – das Wasser sollte deutlich salzig schmecken. Nudeln nach Packungsangabe al dente kochen (meist 8–10 Min.). Direkt nach dem Kochen abgießen und mit kaltem Wasser abschrecken, damit die Nudeln nicht weiterkochen und schön bissfest bleiben.','Pinienkerne in einer kleinen, trockenen Pfanne bei mittlerer Hitze unter ständigem Rühren 2–3 Min. goldbraun rösten. Sobald sie duften und leicht gebräunt sind, sofort vom Herd nehmen und auf einem Teller abkühlen lassen – sie verbrennen schnell.','Tomaten waschen, Stiel entfernen und in ca. 1,5 cm große Würfel schneiden. Den austretenden Saft in eine große Salatschüssel auffangen – er gibt dem Salat Geschmack.','Mozzarella aus der Flüssigkeit nehmen, gut abtropfen lassen und mit den Händen in mundgerechte, unregelmäßige Stücke zupfen. Das Zupfen statt Schneiden ergibt mehr Oberfläche und eine schönere Textur.','Abgekühlte Nudeln, Tomatenwürfel mit Saft, Mozzarellastücke, geröstete Pinienkerne und Olivenöl in der Schüssel vorsichtig vermengen. Mit Salz und frisch gemahlenem Pfeffer kräftig abschmecken. Sofort servieren oder 10 Min. ziehen lassen.'],
+    dauer: '20 Min.', aufwand: 2, portionen: '2 Portionen',
+    naehrwerte: { kalorien: '580 kcal', eiweiss: '22 g', kohlenhydrate: '65 g', fett: '24 g' },
+    hinweis: '', bild_suchbegriff: 'caprese pasta salad'
+  },
+  {
+    name: 'Tomaten-Pinienkern-Pasta',
+    zutaten: ['200 g Spaghetti','4 Tomaten, grob gewürfelt','3 EL Pinienkerne','4 EL Olivenöl','125 g Mozzarella, gewürfelt','Salz & Pfeffer nach Geschmack'],
+    zubereitung: ['Spaghetti in einem großen Topf mit reichlich gesalzenem Wasser nach Packungsangabe kochen. Kurz vor dem Abgießen eine Tasse Nudelwasser abschöpfen und beiseitestellen – es hilft später, die Sauce zu binden. Spaghetti abgießen, aber nicht abschrecken.','Pinienkerne in einer großen, beschichteten Pfanne ohne Fett bei mittlerer Hitze 2–3 Min. goldbraun rösten. Dabei ständig rühren. Herausnehmen und beiseitestellen.','Olivenöl in derselben Pfanne erhitzen (mittlere bis hohe Hitze). Tomatenwürfel hinzufügen und 6–8 Min. unter gelegentlichem Rühren kochen, bis die Tomaten weich sind, leicht zerfallen und eine sämige Sauce entstanden ist. Mit Salz und Pfeffer würzen.','Abgetropfte Spaghetti direkt in die Pfanne zur Tomatensauce geben. Bei mittlerer Hitze 1–2 Min. gut durchmischen. Falls die Sauce zu dickflüssig ist, esslöffelweise Nudelwasser hinzufügen, bis eine cremige Konsistenz erreicht ist.','Mozzarellawürfel und geröstete Pinienkerne über die Pasta verteilen. Kurz ziehen lassen bis der Käse leicht schmilzt, dann sofort servieren.'],
+    dauer: '25 Min.', aufwand: 3, portionen: '2 Portionen',
+    naehrwerte: { kalorien: '640 kcal', eiweiss: '24 g', kohlenhydrate: '70 g', fett: '28 g' },
+    hinweis: '', bild_suchbegriff: 'tomato pine nut spaghetti'
+  },
+  {
+    name: 'Überbackene Mozzarella-Tomaten-Nudeln',
+    zutaten: ['200 g Penne','3 Tomaten, in Scheiben geschnitten','150 g Mozzarella, in Scheiben','2 EL Pinienkerne','3 EL Olivenöl','Salz & Pfeffer'],
+    zubereitung: ['Backofen auf 200 °C Ober-/Unterhitze vorheizen. Eine rechteckige ofenfeste Auflaufform (ca. 20×28 cm) bereitstellen.','Penne in reichlich Salzwasser 2 Minuten kürzer kochen als auf der Packung angegeben – sie garen im Ofen weiter. Abgießen, kurz abtropfen lassen und mit 2 EL Olivenöl vermengen, damit sie nicht zusammenkleben.','Auflaufform mit 1 EL Olivenöl auspinseln. Penne gleichmäßig auf dem Boden verteilen.','Tomatenscheiben (ca. 5 mm dick) überlappend auf den Nudeln auslegen. Mit ½ TL Salz und frisch gemahlenem Pfeffer würzen.','Mozzarellascheiben gleichmäßig auf den Tomaten verteilen. Pinienkerne über den gesamten Auflauf streuen. Im vorgeheizten Ofen 15–18 Min. backen, bis der Mozzarella goldbraun blubbert und die Pinienkerne geröstet sind. Kurz 5 Min. abkühlen lassen und direkt aus der Form servieren.'],
+    dauer: '35 Min.', aufwand: 4, portionen: '2 Portionen',
+    naehrwerte: { kalorien: '610 kcal', eiweiss: '26 g', kohlenhydrate: '62 g', fett: '27 g' },
+    hinweis: '', bild_suchbegriff: 'baked pasta mozzarella tomato'
+  },
+  {
+    name: 'Tomaten-Bruschetta-Nudeln',
+    zutaten: ['200 g Nudeln (Rigatoni oder Farfalle)','4 reife Tomaten, fein gewürfelt','4 EL Olivenöl','125 g Mozzarella, klein gewürfelt','Salz & Pfeffer'],
+    zubereitung: ['Nudeln in reichlich gesalzenem Wasser nach Packungsangabe kochen. Kurz vor dem Abgießen eine halbe Tasse Kochwasser aufbewahren. Abgießen – nicht abschrecken, damit die Nudeln heiß bleiben.','Während die Nudeln kochen, Tomaten fein würfeln (ca. 1 cm). In eine große Servierschüssel geben. Mit 3 EL Olivenöl, ½ TL Salz und großzügig Pfeffer vermengen. 5 Min. marinieren lassen – der austretende Tomatensaft bildet die Sauce.','Heiße Nudeln sofort zu den marinierten Tomaten geben und zügig gut durchmischen. Die Restwärme der Pasta wärmt die Tomaten sanft an und entfaltet die Aromen. Bei Bedarf etwas Nudelwasser angießen und erneut mischen.','Mozzarellawürfel unterheben und mit dem restlichen EL Olivenöl beträufeln. Sofort servieren, bevor der Käse zu sehr schmilzt – er soll noch cremig und weich, aber nicht zerlaufen sein.'],
+    dauer: '15 Min.', aufwand: 1, portionen: '2 Portionen',
+    naehrwerte: { kalorien: '520 kcal', eiweiss: '20 g', kohlenhydrate: '63 g', fett: '20 g' },
+    hinweis: '', bild_suchbegriff: 'bruschetta pasta fresh tomato'
+  },
+  {
+    name: 'Kalte Pasta mit Tomate, Mozzarella und Pinienkernen',
+    zutaten: ['200 g Nudeln (Fusilli oder Farfalle)','3 Tomaten, gewürfelt','125 g Mozzarella, gewürfelt','3 EL Pinienkerne, geröstet','3 EL Olivenöl','Salz & Pfeffer'],
+    zubereitung: ['Nudeln in gesalzenem Wasser nach Packungsangabe al dente kochen. Abgießen und sofort unter kaltem, fließendem Wasser vollständig abkühlen – die Nudeln sollen kalt sein, nicht nur lauwarm. Gut abtropfen lassen und in eine große Schüssel geben.','Pinienkerne in einer trockenen Pfanne bei mittlerer Hitze 2–3 Min. goldbraun rösten. Dabei immer rühren. Vom Herd nehmen und komplett auf Zimmertemperatur abkühlen lassen – heiße Pinienkerne würden den Salat anwärmen.','Tomaten waschen und in 1,5 cm Würfel schneiden, dabei den austretenden Saft auffangen. Mozzarella gut abtropfen lassen und ebenfalls würfeln.','Tomaten mit Saft, Mozzarella und Olivenöl zu den Nudeln geben. Alles vorsichtig vermengen. Mit Salz und frisch gemahlenem schwarzem Pfeffer kräftig abschmecken – der Salat braucht nach dem Kühlen etwas mehr Würze.','Schüssel abdecken und mindestens 20 Min. im Kühlschrank ziehen lassen, damit sich die Aromen verbinden. Erst kurz vor dem Servieren die Pinienkerne untermischen, damit sie knusprig bleiben.'],
+    dauer: '20 Min. + 20 Min. kühlen', aufwand: 2, portionen: '2 Portionen',
+    naehrwerte: { kalorien: '595 kcal', eiweiss: '23 g', kohlenhydrate: '64 g', fett: '26 g' },
+    hinweis: 'Pinienkerne erst kurz vor dem Servieren untermischen – so bleiben sie knusprig.', bild_suchbegriff: 'cold pasta salad tomato mozzarella'
+  }
+];
+
+// ════════════════════════════════════════════════════
+//  INGREDIENT INPUTS
+// ════════════════════════════════════════════════════
+const grid = document.getElementById('ingredient-grid');
+for(let i=1;i<=10;i++){
+  const wrap=document.createElement('div'); wrap.className='ingredient-wrap';
+  const num=document.createElement('span'); num.className='ingredient-num'; num.textContent=i;
+  const inp=document.createElement('input'); inp.type='text'; inp.className='ingredient-input'; inp.id='z-'+i; inp.placeholder=t('ingredients_hint').split('–')[0].trim(); inp.autocomplete='off'; inp.maxLength=50;
+  inp.addEventListener('input',()=>inp.classList.toggle('filled',inp.value.trim().length>0));
+  wrap.appendChild(num); wrap.appendChild(inp); grid.appendChild(wrap);
+}
+
+// ════════════════════════════════════════════════════
+//  ALLERGY CHIPS
+// ════════════════════════════════════════════════════
+function rebuildAllergyChips(){
+  const row=document.getElementById('allergy-chips');
+  if(!row)return;
+  const prevSelected=new Set(selectedAllergies);
+  row.innerHTML='';
+  const list=t('allergies');
+  list.forEach(a=>{
+    const c=document.createElement('div'); c.className='chip'+(prevSelected.has(a)?' on':'');
+    c.textContent=a;
+    c.onclick=()=>{ if(selectedAllergies.has(a)){selectedAllergies.delete(a);c.classList.remove('on');}else{selectedAllergies.add(a);c.classList.add('on');} };
+    row.appendChild(c);
+  });
+}
+rebuildAllergyChips();
+
+// ════════════════════════════════════════════════════
+//  VIEW SWITCHING
+// ════════════════════════════════════════════════════
+function switchView(name){
+  if(name==='library'&&!currentUser){showGuestNudge('lib');return;}
+  ['finder','results','library'].forEach(v=>{
+    const el=document.getElementById('view-'+v);
+    if(el)el.classList.toggle('visible',v===name);
+  });
+  document.getElementById('nav-finder').classList.toggle('active',name==='finder'||name==='results');
+  document.getElementById('nav-library').classList.toggle('active',name==='library');
+  if(name==='library')renderLibrary();
+}
+
+// ════════════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════════════
+function starString(n){ n=Math.max(0,Math.min(5,Math.round(n))); return'★'.repeat(n)+'☆'.repeat(5-n); }
+function esc(s){ const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML; }
+function toggleSection(btn){ const body=btn.nextElementSibling; const ch=btn.querySelector('.chevron'); const open=!body.classList.contains('collapsed'); body.classList.toggle('collapsed',open); ch.classList.toggle('open',!open); }
+
+// ════════════════════════════════════════════════════
+//  RECIPE CARD HTML
+// ════════════════════════════════════════════════════
+function recipeHTML(r,idx,isLib,libKey){
+  const rKey=recipeKey(r);
+  const isCooked=currentUser&&cookedKeys().has(rKey);
+  const cookedBtnHTML=currentUser?`<button class="cooked-btn ${isCooked?'cooked':''}" id="cooked-btn-${idx}-${isLib?'l':'r'}" onclick="markCooked('${rKey}',this)">${isCooked?t('cooked_done'):t('cooked_btn')}</button>`:'';
+  const saveOrRemove=isLib
+    ?`<button class="remove-pill" onclick="removeFromLibrary('${libKey}')">${t('remove_pill')}</button>`
+    :`<button class="save-pill" id="sb-${idx}" onclick="saveToLibrary(${idx})">${t('save_pill')}</button>`;
+  const ingHTML=(r.zutaten||[]).map(z=>`<li><span class="ing-dot"></span>${esc(z)}</li>`).join('');
+  const stepsHTML=(r.zubereitung||[]).map((s,i)=>`<li class="step-item"><span class="step-num">${i+1}</span><span class="step-text">${esc(s)}</span></li>`).join('');
+  const n=r.naehrwerte||{};
+  const nutriHTML=[[t('nutri_cal'),n.kalorien],[t('nutri_prot'),n.eiweiss],[t('nutri_carb'),n.kohlenhydrate],[t('nutri_fat'),n.fett]].filter(x=>x[1]).map(x=>`<div class="nutri-item"><div class="nutri-name">${x[0]}</div><div class="nutri-val">${esc(String(x[1]))}</div></div>`).join('');
+  const footer=isLib?`<div class="recipe-footer"></div>`:'';
+  return `<article class="recipe-card glass">
+    <div class="recipe-hero" id="hero-${isLib?'l':'r'}${idx}">
+      <div class="img-skeleton"></div>
+      <div class="recipe-hero-content">
+        <div class="recipe-name">${esc(r.name)}</div>
+        <div class="hero-actions">${cookedBtnHTML}${saveOrRemove}</div>
+      </div>
+    </div>
+    <div class="recipe-meta-bar">
+      <div class="meta-cell"><div class="meta-lbl">${t('meta_time')}</div><div class="meta-val">${esc(r.dauer||'–')}</div></div>
+      <div class="meta-cell"><div class="meta-lbl">${t('meta_effort')}</div><div class="meta-val stars">${starString(r.aufwand)}</div></div>
+      <div class="meta-cell"><div class="meta-lbl">${t('meta_portions')}</div><div class="meta-val">${esc(r.portionen||'–')}</div></div>
+    </div>
+    <div class="recipe-body">
+      <div class="recipe-section">
+        <div class="recipe-section-head" onclick="toggleSection(this)">
+          <span class="recipe-section-title">${t('sec_ingredients')}</span>
+          <svg class="chevron open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="recipe-section-body"><ul class="ing-list">${ingHTML}</ul></div>
+      </div>
+      <div class="recipe-section">
+        <div class="recipe-section-head" onclick="toggleSection(this)">
+          <span class="recipe-section-title">${t('sec_steps')}</span>
+          <svg class="chevron open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="recipe-section-body"><ol class="step-list">${stepsHTML}</ol></div>
+      </div>
+      ${nutriHTML?`<div class="recipe-section"><div class="recipe-section-head" onclick="toggleSection(this)"><span class="recipe-section-title">${t('sec_nutrition')}</span><svg class="chevron open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></div><div class="recipe-section-body"><div class="nutri-grid">${nutriHTML}</div></div></div>`:''}
+      ${r.hinweis?`<div class="recipe-section"><div class="hint-box">${esc(r.hinweis)}</div></div>`:''}
+    </div>${footer}
+  </article>`;
+}
+
+// ════════════════════════════════════════════════════
+//  IMAGE LOADING
+// ════════════════════════════════════════════════════
+async function fetchFoodImage(query,recipeName){
+  try{ const r=await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent((query||recipeName||'').split(' ')[0])}`); const d=await r.json(); if(d?.meals?.[0]?.strMealThumb)return d.meals[0].strMealThumb+'/preview'; }catch(e){}
+  try{ const r=await fetch('https://www.themealdb.com/api/json/v1/1/random.php'); const d=await r.json(); if(d?.meals?.[0]?.strMealThumb)return d.meals[0].strMealThumb+'/preview'; }catch(e){}
+  return null;
+}
+function setHeroImage(heroEl,url){
+  if(url){ heroEl.style.backgroundImage=`url('${url}')`; const sk=heroEl.querySelector('.img-skeleton'); if(sk){sk.style.opacity='0';setTimeout(()=>sk.remove(),300);} }
+  else{ setHeroFallback(heroEl); }
+}
+function setHeroFallback(heroEl){
+  const sk=heroEl.querySelector('.img-skeleton'); if(sk)sk.remove();
+  const cols=[['#52c46a','#78d68a','#b6edbe'],['#34a853','#52c46a','#a8d8a8'],['#2d9e5f','#52c46a','#78d68a'],['#3dbf76','#5ed48e','#98eab8'],['#27856a','#38c09a','#78d8c0']];
+  const c=cols[Math.floor(Math.random()*cols.length)];
+  heroEl.style.background=`linear-gradient(135deg, ${c[0]} 0%, ${c[1]} 50%, ${c[2]} 100%)`;
+}
+async function lazyLoadHeroes(recipes,prefix){
+  for(let i=0;i<recipes.length;i++){
+    const r=recipes[i]; const hero=document.getElementById(`${prefix}${i}`); if(!hero)continue;
+    const url=await fetchFoodImage(r.bild_suchbegriff,r.name); setHeroImage(hero,url);
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  SHOW RESULTS (shared between find + demo)
+// ════════════════════════════════════════════════════
+function showRecipeResults(recipes){
+  lastResults=recipes;
+  const resultsEl=document.getElementById('results');
+  resultsEl.innerHTML=`<div class="results-header"><h2>${t('results_title')}</h2><span class="pill">${recipes.length}</span></div>${recipes.map((r,i)=>recipeHTML(r,i,false)).join('')}`;
+  lazyLoadHeroes(recipes,'hero-r');
+  recipes.forEach((r,i)=>{ if(isInLib(r))markSaved(i); });
+  switchView('results');
+}
+
+// ════════════════════════════════════════════════════
+//  FIND RECIPES (API)
+// ════════════════════════════════════════════════════
+const findBtn=document.getElementById('find-btn');
+const errorBox=document.getElementById('error-box');
+
+findBtn.onclick=async()=>{
+  errorBox.innerHTML='';
+  const zutaten=[];
+  for(let i=1;i<=10;i++){ const v=document.getElementById('z-'+i).value.trim(); if(v)zutaten.push(v); }
+  if(!zutaten.length){ errorBox.innerHTML=`<div class="err-box">${t('err_min_one')}</div>`; return; }
+  const diet=document.getElementById('diet-select').value;
+  const allergies=[...selectedAllergies];
+  const extra=document.getElementById('extra-notes').value.trim();
+
+  findBtn.disabled=true;
+  findBtn.innerHTML=`<div class="spinner" style="width:18px;height:18px;border-width:2px;"></div> ${t('loading_recipes')}`;
+
+  const systemPrompt=`Du bist Chefy, ein Koch-Assistent. Finde EXAKT 5 Rezepte, die AUSSCHLIESSLICH mit den angegebenen Zutaten zubereitet werden können. Keine Grundzutaten wie Salz, Pfeffer, Öl, es sei denn, sie sind explizit in der Liste. Wasser darf nur zum technischen Kochen (Nudeln/Reis) verwendet werden. Halte strikt die Ernährungsform ein und vermeide alle Allergene. Zubereitungsschritte sehr ausführlich. Gib einen englischen Bild-Suchbegriff im Feld bild_suchbegriff an. Antworte NUR mit einem validen JSON-Array: [{"name":"","zutaten":[],"zubereitung":[],"dauer":"","aufwand":3,"portionen":"","naehrwerte":{"kalorien":"","eiweiss":"","kohlenhydrate":"","fett":""},"hinweis":"","bild_suchbegriff":""}]`;
+  const userPrompt=`Zutaten: ${zutaten.join(', ')}\nErnährungsform: ${diet}\nAllergien: ${allergies.length?allergies.join(', '):'keine'}\nHinweise: ${extra||'keine'}`;
+
+  try{
+    const res=await fetch('/api/find-recipes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemPrompt,userPrompt})});
+    if(!res.ok){ const e=await res.json().catch(()=>({})); throw new Error(e.error||`Fehler (${res.status})`); }
+    const data=await res.json();
+    let text=data.content.map(b=>b.text||'').join('').trim().replace(/^```json\s*/,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+    let recipes; try{recipes=JSON.parse(text);}catch(e){throw new Error('Antwort konnte nicht verarbeitet werden.');}
+    if(!Array.isArray(recipes)||!recipes.length)throw new Error('Keine Rezepte gefunden.');
+    showRecipeResults(recipes);
+  }catch(err){
+    errorBox.innerHTML=`<div class="err-box">${esc(err.message)}</div>`;
+  }finally{
+    findBtn.disabled=false;
+    findBtn.innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> <span data-i18n="find_btn">${t('find_btn')}</span>`;
+  }
+};
+
+// ════════════════════════════════════════════════════
+//  DEMO RECIPES
+// ════════════════════════════════════════════════════
+document.getElementById('demo-btn').onclick=()=>{ showRecipeResults(MOCKUP_RECIPES); };
+
+// ════════════════════════════════════════════════════
+//  LIBRARY
+// ════════════════════════════════════════════════════
+function recipeKey(r){ return'recipe:'+r.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60); }
+async function loadLibrary(){ if(libraryCache)return libraryCache; libraryCache={}; try{const list=await window.storage.list('recipe:'); if(list?.keys){for(const k of list.keys){try{const res=await window.storage.get(k);if(res)libraryCache[k]=JSON.parse(res.value);}catch(e){}}}}catch(e){} return libraryCache; }
+function isInLib(r){ return!!(libraryCache&&libraryCache[recipeKey(r)]); }
+function markSaved(idx){ const btn=document.getElementById('sb-'+idx); if(btn){btn.textContent=t('saved_pill');btn.classList.add('saved');btn.disabled=true;} }
+async function saveToLibrary(idx){ if(!currentUser){showGuestNudge('lib');return;} const r=lastResults[idx]; const key=recipeKey(r); try{const res=await window.storage.set(key,JSON.stringify(r),false);if(!res)throw new Error();if(!libraryCache)libraryCache={};libraryCache[key]=r;markSaved(idx);updateBadge();}catch(e){alert(t('save_fail'));} }
+async function removeFromLibrary(key){ try{await window.storage.delete(key,false);if(libraryCache)delete libraryCache[key];renderLibrary();updateBadge();}catch(e){alert(t('remove_fail'));} }
+async function updateBadge(){ const lib=await loadLibrary(); const count=Object.keys(lib).length; const badge=document.getElementById('lib-badge'); badge.textContent=count; badge.classList.toggle('visible',count>0); }
+async function renderLibrary(){ const content=document.getElementById('library-content'); content.innerHTML=`<div class="loading-state"><div class="spinner"></div><p>${t('loading_lib')}</p></div>`; const lib=await loadLibrary(); const keys=Object.keys(lib); if(!keys.length){content.innerHTML=`<div class="lib-empty glass"><svg class="lib-empty-icon" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><strong>${t('lib_empty_msg')}</strong><br>${t('lib_empty_hint')}</div>`;return;} content.innerHTML=`<div class="results-header"><h2>${t('lib_title')}</h2><span class="pill">${keys.length}</span></div>${keys.map((k,i)=>recipeHTML(lib[k],i,true,k)).join('')}`; lazyLoadHeroes(Object.values(lib),'hero-l'); }
+
+// ════════════════════════════════════════════════════
+//  LEVEL SYSTEM
+// ════════════════════════════════════════════════════
+function cookedKeys(){ if(!currentUser)return new Set(); const raw=localStorage.getItem('chefy_cooked_'+currentUser.username); return raw?new Set(JSON.parse(raw)):new Set(); }
+function saveCookedKeys(set){ if(!currentUser)return; localStorage.setItem('chefy_cooked_'+currentUser.username,JSON.stringify([...set])); }
+function calcLevel(n){ return Math.floor(n/5)+1; }
+async function markCooked(rKey,btn){ if(!currentUser){showGuestNudge('cook');return;} const keys=cookedKeys(); if(keys.has(rKey))return; keys.add(rKey); saveCookedKeys(keys); currentUser.cookedCount=(currentUser.cookedCount||0)+1; const oldLevel=currentUser.level||1; currentUser.level=calcLevel(currentUser.cookedCount); saveCurrentUser(); updateProfileUI(); btn.textContent=t('cooked_done'); btn.classList.add('cooked'); if(currentUser.level>oldLevel)showLevelToast(currentUser.level); }
+function showLevelToast(level){ const toast=document.getElementById('level-toast'); toast.textContent=t('levelup')+level+'!'; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),3000); }
+
+// ════════════════════════════════════════════════════
+//  PROFILE SYSTEM
+// ════════════════════════════════════════════════════
+function getUsers(){ try{const r=localStorage.getItem('chefy_users');return r?JSON.parse(r):{}}catch(e){return{};} }
+function saveUsers(u){ localStorage.setItem('chefy_users',JSON.stringify(u)); }
+function saveCurrentUser(){ if(!currentUser)return; localStorage.setItem('chefy_session',currentUser.username); const u=getUsers(); u[currentUser.username]={username:currentUser.username,avatarDataUrl:currentUser.avatarDataUrl||'',level:currentUser.level||1,cookedCount:currentUser.cookedCount||0}; saveUsers(u); }
+function updateProfileUI(){
+  if(!currentUser)return;
+  const initials=currentUser.username.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const guestIcon=document.getElementById('guest-icon'); const avatarText=document.getElementById('avatar-text'); const avatarImg=document.getElementById('avatar-img'); const levelRing=document.getElementById('level-ring');
+  if(currentUser.avatarDataUrl){ if(guestIcon)guestIcon.style.display='none'; if(avatarText)avatarText.style.display='none'; avatarImg.src=currentUser.avatarDataUrl; avatarImg.style.display='block'; }
+  else{ avatarImg.style.display='none'; if(guestIcon)guestIcon.style.display='none'; if(avatarText){avatarText.textContent=initials;avatarText.style.display='inline';} document.getElementById('avatar-initials').style.display='flex'; }
+  const lv=calcLevel(currentUser.cookedCount||0); currentUser.level=lv;
+  if(levelRing)levelRing.style.display=lv>=2?'block':'none';
+  const ddName=document.getElementById('dd-name'); const ddLevel=document.getElementById('dd-level');
+  const ddPL=document.getElementById('dd-progress-label'); const ddLB=document.getElementById('dd-level-badge'); const ddPF=document.getElementById('dd-progress-fill');
+  if(ddName)ddName.textContent=currentUser.username;
+  const cc=currentUser.cookedCount||0;
+  if(ddLevel)ddLevel.textContent=`${t('level_lbl')} ${lv} · ${cc} ${t('cooked_lbl')}`;
+  const inLv=cc%5;
+  if(ddPL)ddPL.textContent=`${inLv} / 5 ${t('until_next')} ${lv+1}`;
+  if(ddLB)ddLB.textContent=`⭐ Lv.${lv}`;
+  if(ddPF)ddPF.style.width=(inLv/5*100)+'%';
+}
+function updateAvatarForGuest(){ if(!currentUser){const badge=document.getElementById('lib-badge');if(badge)badge.classList.remove('visible');} }
+
+// ════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════
+function openAuthModal(){ document.getElementById('auth-modal').classList.add('open'); document.getElementById('auth-err').style.display='none'; document.getElementById('auth-username').value=''; applyLanguage(currentLang); }
+function closeAuthModal(){ document.getElementById('auth-modal').classList.remove('open'); }
+function showAuthErr(msg){ const el=document.getElementById('auth-err'); el.textContent=msg; el.style.display='block'; }
+async function submitAuth(){
+  const username=document.getElementById('auth-username').value.trim();
+  if(!username){showAuthErr(t('auth_err_empty'));return;}
+  if(!isValidUsername(username)){showAuthErr(t('auth_err_invalid'));return;}
+  if(containsProfanity(username)){showAuthErr(t('auth_err_profanity'));return;}
+  const users=getUsers();
+  if(!users[username])users[username]={username,avatarDataUrl:'',level:1,cookedCount:0};
+  saveUsers(users);
+  const u=users[username];
+  currentUser={username:u.username,avatarDataUrl:u.avatarDataUrl||'',level:u.level||1,cookedCount:u.cookedCount||0};
+  saveCurrentUser(); closeAuthModal(); updateProfileUI(); enterApp();
+}
+function logoutUser(){ currentUser=null; localStorage.removeItem('chefy_session'); closeProfileDropdown(); document.getElementById('app-shell').style.display='none'; document.getElementById('bottom-nav').style.display='none'; document.getElementById('topbar').style.display='none'; const landing=document.getElementById('view-landing'); landing.style.display='flex'; landing.style.opacity='0'; landing.style.transform='scale(0.97)'; setTimeout(()=>{landing.style.transition='opacity .35s ease, transform .35s ease';landing.style.opacity='1';landing.style.transform='scale(1)';}); }
+function restoreSession(){ try{const u=localStorage.getItem('chefy_session');if(!u)return;const users=getUsers();const d=users[u];if(!d)return;currentUser={username:d.username,avatarDataUrl:d.avatarDataUrl||'',level:d.level||1,cookedCount:d.cookedCount||0};updateProfileUI();}catch(e){} }
+
+// ════════════════════════════════════════════════════
+//  PROFILE DROPDOWN — position relative to avatar icon
+// ════════════════════════════════════════════════════
+function toggleProfileDropdown(){
+  const dd=document.getElementById('profile-dropdown'); const bd=document.getElementById('dropdown-backdrop');
+  if(dd.classList.contains('open')){closeProfileDropdown();return;}
+  if(!currentUser){openAuthModal();return;}
+  const btn=document.getElementById('profile-avatar-btn'); const rect=btn.getBoundingClientRect();
+  dd.style.top=(rect.bottom+8)+'px'; dd.style.right=(window.innerWidth-rect.right)+'px';
+  // ensure dropdown doesn't overflow left edge
+  dd.style.left='auto';
+  dd.classList.add('open'); bd.classList.add('open'); updateProfileUI();
+}
+function closeProfileDropdown(){ document.getElementById('profile-dropdown').classList.remove('open'); document.getElementById('dropdown-backdrop').classList.remove('open'); }
+
+// ════════════════════════════════════════════════════
+//  EDIT PROFILE
+// ════════════════════════════════════════════════════
+function openEditModal(section){ closeProfileDropdown(); editSection=section; const modal=document.getElementById('edit-modal'); document.getElementById('edit-modal-title').textContent=section==='avatar'?t('edit_avatar_title'):t('edit_name_title'); document.getElementById('edit-avatar-section').style.display=section==='avatar'?'block':'none'; document.getElementById('edit-name-section').style.display=section==='name'?'block':'none'; document.getElementById('edit-err').style.display='none'; if(section==='avatar'){const init=currentUser.username.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);document.getElementById('edit-avatar-initials').textContent=init;pendingAvatarDataUrl=currentUser.avatarDataUrl||'';if(pendingAvatarDataUrl){document.getElementById('edit-avatar-preview').src=pendingAvatarDataUrl;document.getElementById('edit-avatar-preview').style.display='block';document.getElementById('edit-avatar-initials').style.display='none';}else{document.getElementById('edit-avatar-preview').style.display='none';document.getElementById('edit-avatar-initials').style.display='block';}}else{document.getElementById('edit-name-input').value=currentUser.username;} modal.classList.add('open'); }
+function closeEditModal(){ document.getElementById('edit-modal').classList.remove('open'); }
+function handleAvatarFile(input){ const file=input.files[0];if(!file)return;if(!file.type.startsWith('image/')){document.getElementById('edit-err').textContent=t('avatar_type_err');document.getElementById('edit-err').style.display='block';return;}const reader=new FileReader();reader.onload=e=>{pendingAvatarDataUrl=e.target.result;document.getElementById('edit-avatar-preview').src=pendingAvatarDataUrl;document.getElementById('edit-avatar-preview').style.display='block';document.getElementById('edit-avatar-initials').style.display='none';};reader.readAsDataURL(file); }
+async function saveEditProfile(){ const errEl=document.getElementById('edit-err');errEl.style.display='none';if(editSection==='avatar'){currentUser.avatarDataUrl=pendingAvatarDataUrl;saveCurrentUser();updateProfileUI();closeEditModal();}else{const newName=document.getElementById('edit-name-input').value.trim();if(!isValidUsername(newName)){errEl.textContent=t('err_username');errEl.style.display='block';return;}if(containsProfanity(newName)){errEl.textContent=t('auth_err_profanity');errEl.style.display='block';return;}const users=getUsers();if(newName!==currentUser.username&&users[newName]){errEl.textContent=t('err_name_taken');errEl.style.display='block';return;}if(newName!==currentUser.username){users[newName]={...users[currentUser.username],username:newName};delete users[currentUser.username];saveUsers(users);}currentUser.username=newName;saveCurrentUser();updateProfileUI();closeEditModal();} }
+
+// ════════════════════════════════════════════════════
+//  GUEST NUDGE
+// ════════════════════════════════════════════════════
+function showGuestNudge(type){ const nudge=document.getElementById('guest-nudge'); const msg=document.getElementById('guest-nudge-msg'); msg.textContent=type==='lib'?t('nudge_lib'):t('nudge_cook'); nudge.classList.add('show'); clearTimeout(nudgeTimer); nudgeTimer=setTimeout(()=>nudge.classList.remove('show'),4000); }
+function openAuthFromNudge(){ document.getElementById('guest-nudge').classList.remove('show'); openAuthModal(); }
+
+// ════════════════════════════════════════════════════
+//  LANDING → APP TRANSITION
+// ════════════════════════════════════════════════════
+function enterAppWithAuth(){ openAuthModal(); }
+function enterAsGuest(){ closeAuthModal(); enterApp(); }
+function enterApp(){
+  const landing=document.getElementById('view-landing'); const shell=document.getElementById('app-shell');
+  const nav=document.getElementById('bottom-nav'); const topbar=document.getElementById('topbar');
+  landing.style.transition='opacity .4s ease, transform .4s ease'; landing.style.opacity='0'; landing.style.transform='scale(1.04)';
+  setTimeout(()=>{
+    landing.style.display='none'; shell.style.display='block'; nav.style.display='flex'; topbar.style.display='flex';
+    shell.style.opacity='0'; shell.style.transform='translateY(12px)'; shell.style.transition='opacity .35s ease, transform .35s ease';
+    requestAnimationFrame(()=>{ shell.style.opacity='1'; shell.style.transform='translateY(0)'; });
+    attachInputGuards(); updateAvatarForGuest();
+  },380);
+}
+
+// ════════════════════════════════════════════════════
+//  INPUT VALIDATION GUARDS
+// ════════════════════════════════════════════════════
+function attachInputGuards(){
+  document.getElementById('ingredient-grid').querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('blur',()=>{ const v=inp.value.trim();if(!v)return;if(containsProfanity(v)){inp.value='';showInputWarn(t('err_profanity'));return;}if(!isValidIngredient(v)){inp.value='';showInputWarn(t('err_ingredient'));} });
+  });
+  const notes=document.getElementById('extra-notes');
+  if(notes)notes.addEventListener('blur',()=>{ const v=notes.value.trim();if(!v)return;if(containsProfanity(v)){notes.value='';showInputWarn(t('err_profanity'));return;}if(!isValidNote(v)){notes.value='';showInputWarn(t('err_note'));} });
+}
+function showInputWarn(msg){ const box=document.getElementById('error-box'); box.innerHTML=`<div class="err-box">${msg}</div>`; setTimeout(()=>{box.innerHTML='';},3500); }
+
+// ════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════
+(async function initChefy(){
+  applyLanguage(currentLang);
+  try{ await loadLibrary(); }catch(e){}
+  try{ await updateBadge(); }catch(e){}
+  try{ restoreSession(); }catch(e){}
+})();
+</script>
+</body>
+</html>
+
